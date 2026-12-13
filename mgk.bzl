@@ -534,6 +534,11 @@ def define_mgk(
                     "//build/bazel_mgk_rules:kernel_version_6.18"     : [":{}_kernel_aarch64.{}".format(name, build)],
                     "//build/bazel_mgk_rules:kernel_version_mainline": [":{}_kernel_aarch64.{}".format(name, build)],
                     "//conditions:default"                           : ["//kernel:kernel_aarch64.{}".format(build)],
+                }) + select({
+                    "//build/bazel_mgk_rules:kernel_version_6.12"     : [":{}_kernel_aarch64.{}_uapi_headers".format(name, build)],
+                    "//build/bazel_mgk_rules:kernel_version_6.18"     : [":{}_kernel_aarch64.{}_uapi_headers".format(name, build)],
+                    "//build/bazel_mgk_rules:kernel_version_mainline": [":{}_kernel_aarch64.{}_uapi_headers".format(name, build)],
+                    "//conditions:default"                           : [],
                 }) + (select({
                      "//build/bazel_mgk_rules:kernel_version_6.12"     : [":{}_kernel_aarch64.{}/{}".format(name, build, m) for m in common_modules],
                      "//build/bazel_mgk_rules:kernel_version_6.18"     : [":{}_kernel_aarch64.{}/{}".format(name, build, m) for m in common_modules],
