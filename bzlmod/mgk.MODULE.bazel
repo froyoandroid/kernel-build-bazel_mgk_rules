@@ -24,6 +24,11 @@ new_kleaf_local_repository = use_repo_rule(
     "new_kleaf_local_repository",
 )
 
+kleaf_local_repository = use_repo_rule(
+    "//build/kernel/kleaf/impl:local_repository.bzl",
+    "kleaf_local_repository",
+)
+
 new_kleaf_local_repository(
     name = "libcap",
     build_file = "build/kernel/kleaf/libcap.BUILD",
@@ -66,6 +71,14 @@ new_kleaf_local_repository(
     path = "external/pigz",
 )
 
+kleaf_local_repository(
+    name = "kmod",
+    fallback_build_file = "build/kernel/kleaf/fallback_kmod.BUILD",
+    # TODO: b/409193875 - Drop the below when external/kmod is in all manifests.
+    mandatory = False,
+    path = "external/kmod",
+)
+
 new_kleaf_local_repository(
     name = "prebuilt_ndk",
     build_file = "build/kernel/kleaf/ndk.BUILD",
@@ -77,8 +90,6 @@ new_kleaf_local_repository(
 )
 
 kernel_toolchain_ext = use_extension("//build/kernel/kleaf:kernel_toolchain_ext.bzl", "kernel_toolchain_ext")
-#use_repo(kernel_toolchain_ext, "kernel_toolchain_info")
-#use_repo(kernel_toolchain_ext, "kleaf_clang_toolchain")
 use_repo(kernel_toolchain_ext, "kleaf_host_tools")
 
 register_toolchains(
@@ -101,7 +112,7 @@ bazel_dep(
 )
 bazel_dep(
     name = "platforms",
-    version = "0.0.10",
+    version = "0.0.11",
 )
 bazel_dep(
     name = "rules_cc",
@@ -121,7 +132,7 @@ bazel_dep(
 
 bazel_dep(
     name = "rules_python",
-    version = "0.37.0",
+    version = "1.0.0",
 )
 bazel_dep(
     name = "rules_shell",
