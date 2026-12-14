@@ -265,6 +265,7 @@ def define_mgk(
                 ] + kleaf_device_modules_kconfigs,
                 build_config = ":kernel_aarch64_{}_build_config.{}".format(name, build),
                 kconfig_ext = None if ack_build == "ack" else ":Kconfig.ext",
+                module_signing_key = None if ack_build == "ack" else "certs/mtk_signing_key.pem",
                 make_goals = [
                     "Image",
                     "Image.lz4",
@@ -392,6 +393,8 @@ def define_mgk(
         kernel_modules_install(
             name = "{}_internal_modules_install.{}".format(name, build),
             kernel_modules = [
+                # make-built device modules (device_modules list)
+                ":{}_modules.{}".format(name, build),
             ] + select({
                 "//build/bazel_mgk_rules:kernel_version_6.12"     : ["{}.{}.{}.{}".format(m, name, "6.12", build) for m in (kleaf_internal + real_kleaf_device_modules)],
                 "//build/bazel_mgk_rules:kernel_version_6.18"     : ["{}.{}.{}.{}".format(m, name, "6.18", build) for m in (kleaf_internal + real_kleaf_device_modules)],
@@ -481,6 +484,8 @@ def define_mgk(
         kernel_modules_install(
             name = "{}_customer_modules_install.{}".format(name, build),
             kernel_modules = [
+                # make-built device modules (device_modules list)
+                ":{}_modules.{}".format(name, build),
             ] + select({
                 "//build/bazel_mgk_rules:kernel_version_6.12"     : ["{}.{}.{}.{}".format(m, name, "6.12", build) for m in (kleaf_customer + real_kleaf_device_modules)],
                 "//build/bazel_mgk_rules:kernel_version_6.18"     : ["{}.{}.{}.{}".format(m, name, "6.18", build) for m in (kleaf_customer + real_kleaf_device_modules)],
