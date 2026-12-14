@@ -179,6 +179,12 @@ def define_mgk(
     real_device_eng_modules,_ = get_real_modules_list(device_eng_modules, platform_device_eng_modules,is_ddk=False)
     real_device_userdebug_modules,_ = get_real_modules_list(device_userdebug_modules, platform_device_userdebug_modules,is_ddk=False)
     real_device_user_modules,_ = get_real_modules_list(device_user_modules, platform_device_user_modules)
+    make_module_outs = {
+        "eng": real_device_modules + real_device_eng_modules,
+        "userdebug": real_device_modules + real_device_userdebug_modules,
+        "user": real_device_modules + real_device_user_modules,
+        "ack": real_device_modules + real_device_user_modules,
+    }
 
     # deal with DDK device modules list
     real_kleaf_device_modules,out_of_tree_platforms_modules = get_real_modules_list(kleaf_device_modules, kleaf_platform_modules)
@@ -392,10 +398,12 @@ def define_mgk(
         # internal
         kernel_modules_install(
             name = "{}_internal_modules_install.{}".format(name, build),
-            kernel_modules = [
-                # make-built device modules (device_modules list)
-                ":{}_modules.{}".format(name, build),
-            ] + select({
+            kernel_modules = (
+                # make-built device modules (device_modules list); skipped
+                # when a platform has none left, since a kernel_module with
+                # no outs fails
+                [":{}_modules.{}".format(name, build)] if make_module_outs[build] else []
+            ) + select({
                 "//build/bazel_mgk_rules:kernel_version_6.12"     : ["{}.{}.{}.{}".format(m, name, "6.12", build) for m in (kleaf_internal + real_kleaf_device_modules)],
                 "//build/bazel_mgk_rules:kernel_version_6.18"     : ["{}.{}.{}.{}".format(m, name, "6.18", build) for m in (kleaf_internal + real_kleaf_device_modules)],
                 "//build/bazel_mgk_rules:kernel_version_mainline": ["{}.{}.{}.{}".format(m, name, "mainline", build) for m in (kleaf_internal + real_kleaf_device_modules)],
@@ -483,10 +491,12 @@ def define_mgk(
         # customer
         kernel_modules_install(
             name = "{}_customer_modules_install.{}".format(name, build),
-            kernel_modules = [
-                # make-built device modules (device_modules list)
-                ":{}_modules.{}".format(name, build),
-            ] + select({
+            kernel_modules = (
+                # make-built device modules (device_modules list); skipped
+                # when a platform has none left, since a kernel_module with
+                # no outs fails
+                [":{}_modules.{}".format(name, build)] if make_module_outs[build] else []
+            ) + select({
                 "//build/bazel_mgk_rules:kernel_version_6.12"     : ["{}.{}.{}.{}".format(m, name, "6.12", build) for m in (kleaf_customer + real_kleaf_device_modules)],
                 "//build/bazel_mgk_rules:kernel_version_6.18"     : ["{}.{}.{}.{}".format(m, name, "6.18", build) for m in (kleaf_customer + real_kleaf_device_modules)],
                 "//build/bazel_mgk_rules:kernel_version_mainline": ["{}.{}.{}.{}".format(m, name, "mainline", build) for m in (kleaf_customer + real_kleaf_device_modules)],
